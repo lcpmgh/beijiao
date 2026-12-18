@@ -185,18 +185,18 @@ function drawBlock(ctx, s, pz){
   } else {
     // 平面：哑光、有木纹
     const g = ctx.createLinearGradient(0, top, 0, bot);
-    g.addColorStop(0, rgb([206,66,50], bright));
-    g.addColorStop(1, rgb([160,34,24], bright));
+    g.addColorStop(0, rgb([232,198,148], bright));
+    g.addColorStop(1, rgb([186,142,92], bright));
     ctx.fillStyle = g; ctx.fill(body);
     ctx.save(); ctx.clip(body);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(80,6,4,.34)';
+    ctx.strokeStyle = 'rgba(105,66,30,.42)';
     ctx.lineWidth = Math.max(0.6, 0.014 * sc);
     for (const gr of GRAINS) ctx.stroke(buildPath(gr, tf));
     const sheen = ctx.createLinearGradient(lft, top, rgt, bot);
     sheen.addColorStop(0, 'rgba(255,255,255,.14)'); sheen.addColorStop(.5, 'rgba(255,255,255,0)'); sheen.addColorStop(1, 'rgba(255,255,255,.05)');
     ctx.fillStyle = sheen; ctx.fill(body);
-    ctx.strokeStyle = 'rgba(255,190,170,.38)';
+    ctx.strokeStyle = 'rgba(255,244,214,.55)';
     ctx.lineWidth = Math.max(1, 0.05 * sc);
     ctx.stroke(body);
     ctx.restore();

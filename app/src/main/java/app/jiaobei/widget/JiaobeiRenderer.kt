@@ -441,14 +441,14 @@ class JiaobeiRenderer {
             // 平面：哑光、有木纹
             fill.shader = LinearGradient(
                 0f, bTop, 0f, bBot,
-                shade(206, 66, 50, bright), shade(160, 34, 24, bright), Shader.TileMode.CLAMP,
+                shade(232, 198, 148, bright), shade(186, 142, 92, bright), Shader.TileMode.CLAMP,
             )
             c.drawPath(body, fill)
             fill.shader = null
 
             val save = c.save()
             c.clipPath(body)
-            stroke.color = Color.argb(87, 80, 6, 4)
+            stroke.color = Color.argb(107, 105, 66, 30)
             stroke.strokeWidth = max(0.6f, 0.014f * sc)
             for (g in grainUnit) {
                 g.transform(top, tmpPath2)
@@ -461,7 +461,7 @@ class JiaobeiRenderer {
             )
             c.drawPath(body, fill)
             fill.shader = null
-            stroke.color = Color.argb(97, 255, 190, 170)
+            stroke.color = Color.argb(140, 255, 244, 214)
             stroke.strokeWidth = max(1f, 0.05f * sc)
             c.drawPath(body, stroke)
             c.restoreToCount(save)
