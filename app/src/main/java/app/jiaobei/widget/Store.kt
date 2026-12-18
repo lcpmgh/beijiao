@@ -7,14 +7,30 @@ import java.security.SecureRandom
 object Store {
     private const val PREF = "jiaobei"
 
-    /** 距上一次投掷超过这个时间，连续次数重新从 1 算起（换了一个问题的意思）。 */
-    private const val STREAK_RESET_MS = 10 * 60 * 1000L
+    /**
+     * 距上一次投掷超过这个时间，小部件/界面自动恢复成初始状态
+     * （结果、连续次数、「第N掷」清零；累计统计和历史记录保留）。
+     */
+    const val IDLE_RESET_MS = 5 * 60 * 1000L
 
     private fun sp(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
 
     fun load(ctx: Context): ThrowState {
         val p = sp(ctx)
+        // 闲置超时：恢复初始显示
+        if (p.getBoolean("has", false) &&
+            System.currentTimeMillis() - p.getLong("time", 0L) > IDLE_RESET_MS
+        ) {
+            p.edit()
+                .putBoolean("has", false)
+                .putInt("streak", 0)
+                .putInt("count", 0)
+                .putLong("seed", 20240101L)
+                .putBoolean("flatA", true)
+                .putBoolean("flatB", false)
+                .apply()
+        }
         return ThrowState(
             seed = p.getLong("seed", 20240101L),
             flatA = p.getBoolean("flatA", true),
@@ -40,7 +56,7 @@ object Store {
         val res = tmp.result
         val lastTime = p.getLong("time", 0L)
         val streak =
-            if (prev.hasThrown && prev.result == res && now - lastTime <= STREAK_RESET_MS) prev.streak + 1 else 1
+            if (prev.hasThrown && prev.result == res && now - lastTime <= IDLE_RESET_MS) prev.streak + 1 else 1
         val st = tmp.copy(streak = streak)
 
         val hist = ((p.getString("hist", "") ?: "") + res).takeLast(200)
@@ -55,6 +71,7 @@ object Store {
             .putInt("c$res", p.getInt("c$res", 0) + 1)
             .putString("hist", hist)
             .apply()
+        try { JiaobeiWidget.scheduleReset(ctx) } catch (_: Throwable) {}
         return st
     }
 

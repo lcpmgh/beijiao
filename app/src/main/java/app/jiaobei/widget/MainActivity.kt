@@ -81,7 +81,7 @@ class MainActivity : Activity() {
                 "添加后直接点小部件即可投掷，不用再打开 App。\n\n" +
                 "规则：两块杯筊各自 50% 平面/凸面朝上。\n" +
                 "一平一凸 = 圣杯（50%）；两平面 = 笑杯（25%）；两凸面 = 阴杯（25%）。\n" +
-                "连续 3 次及以上相同结果会有特殊提示；超过 10 分钟没再投，连续次数重新计算。"
+                "连续 3 次及以上相同结果会有特殊提示。\n投掷后 5 分钟没再投，小部件会自动恢复初始状态（统计记录保留）。"
             setTextColor(Color.rgb(0x8F, 0x85, 0x7C))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setLineSpacing(0f, 1.25f)

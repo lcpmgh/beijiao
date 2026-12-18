@@ -1,5 +1,6 @@
 package app.jiaobei.widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -23,6 +24,7 @@ class JiaobeiWidget : AppWidgetProvider() {
 
     companion object {
         const val ACTION_THROW = "app.jiaobei.widget.ACTION_THROW"
+        const val ACTION_RESET = "app.jiaobei.widget.ACTION_RESET"
 
         /** 推帧间隔。想更流畅可调小（如 33），桌面撑不住时会自动掉帧；想省电可调大。 */
         private const val FRAME_MS = 50L
@@ -39,6 +41,20 @@ class JiaobeiWidget : AppWidgetProvider() {
             val st = Store.load(ctx)
             val r = JiaobeiRenderer()
             for (id in ids) pushFrame(ctx, mgr, id, r, st, 1f, full = true)
+        }
+
+        /** 投掷后 5 分钟，让小部件自动恢复初始状态。再次投掷会覆盖上一次的闹钟。 */
+        fun scheduleReset(ctx: Context) {
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val i = Intent(ctx, JiaobeiWidget::class.java).setAction(ACTION_RESET)
+            val pi = PendingIntent.getBroadcast(
+                ctx, 1, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            am.setAndAllowWhileIdle(
+                AlarmManager.ELAPSED_REALTIME,
+                SystemClock.elapsedRealtime() + Store.IDLE_RESET_MS + 2000L,
+                pi,
+            )
         }
 
         private fun clickIntent(ctx: Context): PendingIntent {
@@ -101,6 +117,10 @@ class JiaobeiWidget : AppWidgetProvider() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
+        if (intent.action == ACTION_RESET) {
+            refreshAll(ctx.applicationContext)   // load() 会发现已闲置超时并复位
+            return
+        }
         if (intent.action != ACTION_THROW) return
         if (!busy.compareAndSet(false, true)) return   // 动画进行中，忽略重复点击
         val pending = goAsync()
