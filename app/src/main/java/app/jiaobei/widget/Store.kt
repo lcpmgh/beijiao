@@ -11,7 +11,7 @@ object Store {
      * 距上一次投掷超过这个时间，小部件/界面自动恢复成初始状态
      * （结果、连续次数、「第N掷」清零；累计统计和历史记录保留）。
      */
-    const val IDLE_RESET_MS = 5 * 60 * 1000L
+    const val IDLE_RESET_MS = 1 * 60 * 1000L
 
     private fun sp(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
