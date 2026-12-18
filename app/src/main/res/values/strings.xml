@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">杯筊</string>
+    <string name="widget_name">杯筊</string>
+    <string name="widget_desc">点一下掷杯筊，显示圣杯 / 笑杯 / 阴杯</string>
+</resources>
