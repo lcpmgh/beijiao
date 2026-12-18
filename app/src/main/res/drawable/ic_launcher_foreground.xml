@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 平面朝上的一块 -->
+    <group
+        android:translateX="40"
+        android:translateY="46"
+        android:scaleX="19"
+        android:scaleY="19"
+        android:rotation="-18">
+        <path
+            android:fillColor="#C93A2B"
+            android:strokeColor="#3D0705"
+            android:strokeWidth="0.07"
+            android:pathData="M-1,0.5 C-0.85,-0.85 0.85,-0.85 1,0.5 C0.6,0.15 -0.6,0.15 -1,0.5 Z" />
+    </group>
+
+    <!-- 凸面朝上的一块 -->
+    <group
+        android:translateX="68"
+        android:translateY="62"
+        android:scaleX="19"
+        android:scaleY="-19"
+        android:rotation="12">
+        <path
+            android:fillColor="#E23A28"
+            android:strokeColor="#3D0705"
+            android:strokeWidth="0.07"
+            android:pathData="M-1,0.5 C-0.85,-0.85 0.85,-0.85 1,0.5 C0.6,0.15 -0.6,0.15 -1,0.5 Z" />
+    </group>
+</vector>
