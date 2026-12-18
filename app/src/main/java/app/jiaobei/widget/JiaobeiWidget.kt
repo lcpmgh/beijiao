@@ -11,6 +11,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 import java.util.concurrent.atomic.AtomicBoolean
@@ -50,11 +51,12 @@ class JiaobeiWidget : AppWidgetProvider() {
             val pi = PendingIntent.getBroadcast(
                 ctx, 1, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            am.setAndAllowWhileIdle(
-                AlarmManager.ELAPSED_REALTIME,
-                SystemClock.elapsedRealtime() + Store.IDLE_RESET_MS + 2000L,
-                pi,
-            )
+            val at = SystemClock.elapsedRealtime() + Store.IDLE_RESET_MS + 1000L
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, at, pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, at, pi)   // 未授权：不精确，可能延后
+            }
         }
 
         private fun clickIntent(ctx: Context): PendingIntent {

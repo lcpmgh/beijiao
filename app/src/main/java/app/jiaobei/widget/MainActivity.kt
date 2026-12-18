@@ -1,6 +1,12 @@
 package app.jiaobei.widget
 
 import android.app.Activity
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.view.View
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.Color
@@ -24,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var view: JiaobeiView
     private lateinit var stats: TextView
     private lateinit var history: TextView
+    private lateinit var exactBtn: Button
 
     private val resColor = intArrayOf(
         Color.rgb(0xE0, 0xB0, 0x4C), // 圣
@@ -76,12 +83,25 @@ class MainActivity : Activity() {
             setOnClickListener { pinWidget() }
         })
 
+        exactBtn = Button(this).apply {
+            text = "允许精确定时（让自动清空准时生效）"
+            visibility = View.GONE
+            setOnClickListener {
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "请在 系统设置 → 应用 → 杯筊 → 闹钟和提醒 中允许", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        col.addView(exactBtn)
+
         col.addView(TextView(this).apply {
             text = "也可以手动添加：长按桌面空白处 → 小组件 → 找到「杯筊」→ 拖到桌面。\n" +
                 "添加后直接点小部件即可投掷，不用再打开 App。\n\n" +
                 "规则：两块杯筊各自 50% 平面/凸面朝上。\n" +
                 "一平一凸 = 圣杯（50%）；两平面 = 笑杯（25%）；两凸面 = 阴杯（25%）。\n" +
-                "连续 3 次及以上相同结果会有特殊提示。\n投掷后 5 分钟没再投，小部件会自动恢复初始状态（统计记录保留）。"
+                "连续 3 次及以上相同结果会有特殊提示。\n投掷后 ${idleText()}没再投，小部件会自动恢复初始状态（统计记录保留）。"
             setTextColor(Color.rgb(0x8F, 0x85, 0x7C))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setLineSpacing(0f, 1.25f)
@@ -113,6 +133,14 @@ class MainActivity : Activity() {
         // 在桌面上投掷后回到 App，界面和统计同步
         view.reload()
         refreshStats()
+        val am = getSystemService(ALARM_SERVICE) as AlarmManager
+        exactBtn.visibility =
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) View.VISIBLE else View.GONE
+    }
+
+    private fun idleText(): String {
+        val ms = Store.IDLE_RESET_MS
+        return if (ms % 60000L == 0L) "${ms / 60000L} 分钟" else "${ms / 1000L} 秒"
     }
 
     private fun refreshStats() {
