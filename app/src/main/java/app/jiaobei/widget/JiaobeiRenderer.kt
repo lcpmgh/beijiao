@@ -206,7 +206,7 @@ class JiaobeiRenderer {
         if (!st.hasThrown) {
             text.isFakeBoldText = false
             text.color = Color.argb(158, 240, 226, 206)
-            val msg = "轻点掷杯 · 默念所问之事"
+            val msg = "轻点投掷 · 默念所问之事"
             text.textSize = 7.4f * u
             fitTo(msg, w * .9f)
             c.drawText(msg, w / 2f, baseY, text)
